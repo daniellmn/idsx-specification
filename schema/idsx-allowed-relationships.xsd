@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:idsx="https://w3id.org/idsx"
+    xmlns:ids="http://standards.buildingsmart.org/IDS"
+    targetNamespace="https://w3id.org/idsx"
+    elementFormDefault="qualified"
+    attributeFormDefault="unqualified">
+  <xs:annotation><xs:documentation>IDSX 0.3 native allowed-relationships prototype; imports original IDS types, owns only IDSX vocabulary.</xs:documentation></xs:annotation>
+  <xs:import namespace="http://standards.buildingsmart.org/IDS" schemaLocation="http://standards.buildingsmart.org/IDS/1.0/ids.xsd"/>
+
+  
+
+  
+  
+  
+
+  <xs:complexType name="SimpleValueType">
+    <xs:sequence>
+      <xs:element name="simpleValue" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  
+  
+  
+
+  <xs:simpleType name="AuditTypeValue">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="allowed-relationships"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="IdentificationModeValue">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="ifc-entity"/>
+      <xs:enumeration value="object-type"/>
+      <xs:enumeration value="ifc-type"/>
+      <xs:enumeration value="bsdd-uri"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="GenerationSourceValue">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="machine-generated"/>
+      <xs:enumeration value="human-authored"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="MaxOccursValue">
+    <xs:union memberTypes="xs:nonNegativeInteger idsx:UnboundedValue"/>
+  </xs:simpleType>
+
+  <xs:simpleType name="UnboundedValue">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="unbounded"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  
+
+  <xs:complexType name="AuditTypeElementType">
+    <xs:sequence>
+      <xs:element name="simpleValue" type="idsx:AuditTypeValue"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="IdentificationModeElementType">
+    <xs:sequence>
+      <xs:element name="simpleValue" type="idsx:IdentificationModeValue"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="GenerationSourceElementType">
+    <xs:sequence>
+      <xs:element name="simpleValue" type="idsx:GenerationSourceValue"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  
+  
+  
+
+  <xs:element name="metadata" type="idsx:MetadataType"/>
+
+  <xs:complexType name="SpecVersionWrapper">
+    <xs:sequence><xs:element name="simpleValue">
+      <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="0.3"/></xs:restriction></xs:simpleType>
+    </xs:element></xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="MetadataType">
+    <xs:sequence>
+      <xs:element name="specVersion" type="idsx:SpecVersionWrapper"/>
+      <xs:element name="auditType" type="idsx:AuditTypeElementType"/>
+      <xs:element name="dataDictionary" type="idsx:SimpleValueType" minOccurs="0"/>
+      <xs:element name="semanticModel" type="idsx:SimpleValueType" minOccurs="0"/>
+      <xs:element name="generationSource" type="idsx:GenerationSourceElementType" minOccurs="0"/>
+
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="specVersion" type="idsx:SpecVersionWrapper"/>
+  <xs:element name="auditType" type="idsx:AuditTypeElementType"/>
+  <xs:element name="dataDictionary" type="idsx:SimpleValueType"/>
+  <xs:element name="semanticModel" type="idsx:SimpleValueType"/>
+  <xs:element name="generationSource" type="idsx:GenerationSourceElementType"/>
+
+  
+  
+  
+
+  <xs:element name="ruleId" type="idsx:SimpleValueType"/>
+  <xs:element name="caseId" type="idsx:SimpleValueType"/>
+  <xs:element name="caseTitle" type="idsx:SimpleValueType"/>
+
+  
+  
+  
+
+  <xs:element name="identification" type="idsx:IdentificationType"/>
+
+  <xs:complexType name="IdentificationType">
+    <xs:sequence>
+      <xs:element name="mode" type="idsx:IdentificationModeElementType"/>
+      <xs:element name="ifcEntity" type="idsx:SimpleValueType" minOccurs="0"/>
+      <xs:element name="classUri" type="idsx:SimpleValueType" minOccurs="0"/>
+      <xs:element name="objectType" type="idsx:SimpleValueType" minOccurs="0"/>
+      <xs:element name="typeEntity" type="idsx:SimpleValueType" minOccurs="0"/>
+      <xs:element name="typePredefinedType" type="idsx:SimpleValueType" minOccurs="0"/>
+      <xs:element name="typeObjectType" type="idsx:SimpleValueType" minOccurs="0"/>
+
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="mode" type="idsx:IdentificationModeElementType"/>
+  <xs:element name="ifcEntity" type="idsx:SimpleValueType"/>
+  <xs:element name="classUri" type="idsx:SimpleValueType"/>
+  <xs:element name="objectType" type="idsx:SimpleValueType"/>
+  <xs:element name="typeEntity" type="idsx:SimpleValueType"/>
+  <xs:element name="typePredefinedType" type="idsx:SimpleValueType"/>
+  <xs:element name="typeObjectType" type="idsx:SimpleValueType"/>
+
+  
+  
+  
+
+  <xs:complexType name="SelectorType" mixed="false">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="entity" type="ids:entityType"/>
+      <xs:element name="attribute" type="ids:attributeType"/>
+      <xs:element name="classification" type="ids:classificationType"/>
+      <xs:element name="identification" type="idsx:IdentificationType"/>
+      <xs:element name="relationshipRequirement" type="idsx:RelationshipRequirementType"/>
+    </xs:choice>
+    <xs:attribute name="role" type="xs:string" use="optional"/>
+  </xs:complexType>
+
+  
+  
+  
+
+  <xs:element name="relationshipRequirement" type="idsx:RelationshipRequirementType"/>
+
+  <xs:complexType name="RelationshipRequirementType">
+    <xs:sequence>
+      <xs:element name="ruleId" type="idsx:SimpleValueType" minOccurs="0"/>
+      <xs:element name="caseId" type="idsx:SimpleValueType" minOccurs="0"/>
+      <xs:element name="caseTitle" type="idsx:SimpleValueType" minOccurs="0"/>
+      <xs:element name="participants" type="idsx:ParticipantsType" minOccurs="0"/>
+      <xs:element name="relatedEntity" type="idsx:SelectorType" minOccurs="0"/>
+      <xs:element name="relatedEntities" type="idsx:RelatedEntitiesType" minOccurs="0"/>
+      <xs:element name="relationshipClass" type="idsx:SimpleValueType" minOccurs="0"/>
+      <xs:element name="relationshipAttribute" type="idsx:RelationshipAttributeType" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="attributeRequirement" type="idsx:AttributeRequirementType" minOccurs="0" maxOccurs="unbounded"/>
+
+    </xs:sequence>
+    <xs:attribute name="minOccurs" type="xs:nonNegativeInteger" use="optional" default="0"/>
+    <xs:attribute name="maxOccurs" type="idsx:MaxOccursValue" use="optional" default="unbounded"/>
+    <xs:attribute name="sourceRole" type="xs:token" use="optional"/>
+  </xs:complexType>
+
+  
+  <xs:element name="supplyRolePolicy" type="idsx:SupplyRolePolicyType"/>
+  <xs:complexType name="SupplyRolePolicyType">
+    <xs:sequence>
+      <xs:element name="component" type="idsx:SupplyRoleComponentType"
+                  minOccurs="1" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="nestsParentClassUri" type="xs:anyURI" use="required"/>
+    <xs:attribute name="spareName" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:element name="component" type="idsx:SupplyRoleComponentType"/>
+  <xs:complexType name="SupplyRoleComponentType">
+    <xs:attribute name="classUri" type="xs:anyURI" use="required"/>
+    <xs:attribute name="installedVia" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="nests"/>
+          <xs:enumeration value="realizing-elements"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  
+  <xs:element name="relationshipAlternatives" type="idsx:RelationshipAlternativesType"/>
+  <xs:complexType name="RelationshipAlternativesType">
+    <xs:sequence>
+      <xs:element name="relationshipRequirement"
+                  type="idsx:RelationshipRequirementType" minOccurs="2" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="operator" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="xor"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  
+  <xs:element name="relationshipAttribute" type="idsx:RelationshipAttributeType"/>
+  <xs:complexType name="RelationshipAttributeType">
+    <xs:attribute name="name" type="xs:token" use="required"/>
+    <xs:attribute name="value" type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <xs:element name="relationshipClass" type="idsx:SimpleValueType"/>
+  <xs:element name="relatedEntity" type="idsx:SelectorType"/>
+  <xs:element name="relatedEntities" type="idsx:RelatedEntitiesType"/>
+
+  
+  
+  
+
+  <xs:element name="participants" type="idsx:ParticipantsType"/>
+  <xs:element name="participant" type="idsx:ParticipantType"/>
+
+  <xs:complexType name="ParticipantsType">
+    <xs:sequence>
+      <xs:element name="participant" type="idsx:ParticipantType" minOccurs="1" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ParticipantType">
+    <xs:complexContent>
+      <xs:extension base="idsx:SelectorType"/>
+    </xs:complexContent>
+  </xs:complexType>
+
+  
+  
+  
+
+  <xs:element name="attributeRequirement" type="idsx:AttributeRequirementType"/>
+
+  <xs:complexType name="AttributeRequirementType">
+    <xs:sequence>
+      <xs:element name="attributeName" type="idsx:SimpleValueType"/>
+      <xs:choice minOccurs="1" maxOccurs="1">
+        <xs:element name="equals" type="idsx:ExpressionType"/>
+        <xs:element name="contains" type="idsx:ExpressionType"/>
+        <xs:element name="and" type="idsx:ExpressionType"/>
+        <xs:element name="or" type="idsx:ExpressionType"/>
+        <xs:element name="not" type="idsx:ExpressionType"/>
+      </xs:choice>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="attributeName" type="idsx:SimpleValueType"/>
+  <xs:element name="equals" type="idsx:ExpressionType"/>
+  <xs:element name="contains" type="idsx:ExpressionType"/>
+
+  
+  
+  
+
+  <xs:complexType name="RelatedEntitiesType">
+    <xs:choice minOccurs="1" maxOccurs="1">
+      <xs:element name="and" type="idsx:ExpressionType"/>
+      <xs:element name="or" type="idsx:ExpressionType"/>
+      <xs:element name="not" type="idsx:ExpressionType"/>
+      <xs:element name="relatedEntity" type="idsx:SelectorType" maxOccurs="unbounded"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="ExpressionType">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="entity" type="ids:entityType"/>
+      <xs:element name="attribute" type="ids:attributeType"/>
+      <xs:element name="classification" type="ids:classificationType"/>
+      <xs:element name="identification" type="idsx:IdentificationType"/>
+      <xs:element name="relationshipRequirement" type="idsx:RelationshipRequirementType"/>
+      <xs:element name="relatedEntity" type="idsx:SelectorType"/>
+      <xs:element name="relatedEntities" type="idsx:RelatedEntitiesType"/>
+      <xs:element name="attributeRequirement" type="idsx:AttributeRequirementType"/>
+      <xs:element name="and" type="idsx:ExpressionType"/>
+      <xs:element name="or" type="idsx:ExpressionType"/>
+      <xs:element name="not" type="idsx:ExpressionType"/>
+      <xs:element name="equals" type="idsx:ExpressionType"/>
+      <xs:element name="contains" type="idsx:ExpressionType"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:element name="and" type="idsx:ExpressionType"/>
+  <xs:element name="or" type="idsx:ExpressionType"/>
+  <xs:element name="not" type="idsx:ExpressionType"/>
+
+
+  <!-- IDSX owns the package and specification envelopes. Native IDS content
+       remains defined by the imported original IDS types. -->
+	<xs:element name="relationshipPackage">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="info">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="title" type="xs:string"/>
+							<xs:element name="copyright" type="xs:string" minOccurs="0"/>
+							<xs:element name="version" type="xs:string" minOccurs="0"/>
+							<xs:element name="description" type="xs:string" minOccurs="0"/>
+							<xs:element name="author" minOccurs="0">
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:pattern value="[^@]+@[^\.]+\..+"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="date" type="xs:date" minOccurs="0"/>
+							<xs:element name="purpose" type="xs:string" minOccurs="0"/>
+							<xs:element name="milestone" type="xs:string" minOccurs="0"/>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element ref="idsx:metadata"/>
+				<xs:element name="specifications" type="idsx:RelationshipSpecificationsType"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+  <xs:complexType name="RelationshipApplicabilityType">
+    <xs:complexContent>
+      <xs:extension base="ids:applicabilityType">
+        <xs:sequence>
+          <xs:element ref="idsx:identification" minOccurs="0"/>
+          <xs:element ref="idsx:relationshipRequirement" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="RelationshipRequirementsType">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <!-- Keep native IDS requirements in their original type and namespace.
+           Each contiguous run of native requirements can occupy one wrapper. -->
+      <xs:element name="idsRequirements" type="ids:requirementsType"/>
+      <xs:element ref="idsx:participants"/>
+      <xs:element ref="idsx:relationshipRequirement"/>
+      <xs:element ref="idsx:attributeRequirement"/>
+      <xs:element ref="idsx:relationshipAlternatives"/>
+      <xs:element ref="idsx:supplyRolePolicy"/>
+    </xs:choice>
+  </xs:complexType>
+	<xs:complexType name="RelationshipSpecificationType">
+		<xs:sequence>
+			<xs:element ref="idsx:ruleId" minOccurs="0"/>
+			<xs:element ref="idsx:caseId" minOccurs="0"/>
+			<xs:element ref="idsx:caseTitle" minOccurs="0"/>
+			<xs:element name="applicability" type="idsx:RelationshipApplicabilityType"/>
+			<xs:element name="requirements">
+				<xs:complexType>
+					<xs:complexContent>
+						<xs:extension base="idsx:RelationshipRequirementsType">
+							<xs:attribute name="description" type="xs:string" use="optional"/>
+						</xs:extension>
+					</xs:complexContent>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="name" type="xs:string" use="required"/>
+		<xs:attribute name="ifcVersion" use="required">
+			<xs:simpleType>
+				<xs:list>
+					<xs:simpleType>
+						<xs:restriction base="xs:string">
+							<xs:minLength value="1"/>
+							<xs:enumeration value="IFC2X3"/>
+							<xs:enumeration value="IFC4"/>
+							<xs:enumeration value="IFC4X3_ADD2"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:list>
+			</xs:simpleType>
+		</xs:attribute>
+		<xs:attribute name="identifier" type="xs:string" use="optional"/>
+		<xs:attribute name="description" type="xs:string" use="optional"/>
+		<xs:attribute name="instructions" type="xs:string" use="optional"/>
+	</xs:complexType>
+	<xs:complexType name="RelationshipSpecificationsType">
+		<xs:sequence>
+			<xs:element name="specification" type="idsx:RelationshipSpecificationType" minOccurs="1" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+
+</xs:schema>

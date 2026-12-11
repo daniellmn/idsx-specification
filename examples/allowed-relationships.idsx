@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<idsx:relationshipPackage xmlns:idsx="https://w3id.org/idsx" xmlns:ids="http://standards.buildingsmart.org/IDS">
+  <idsx:info>
+    <idsx:title>Illustrative spatial aggregation</idsx:title>
+    <idsx:description>Synthetic example of a relationship cardinality rule.</idsx:description>
+  </idsx:info>
+  <idsx:metadata>
+    <idsx:specVersion><idsx:simpleValue>0.3</idsx:simpleValue></idsx:specVersion>
+    <idsx:auditType><idsx:simpleValue>allowed-relationships</idsx:simpleValue></idsx:auditType>
+    <idsx:generationSource><idsx:simpleValue>human-authored</idsx:simpleValue></idsx:generationSource>
+  </idsx:metadata>
+  <idsx:specifications>
+    <idsx:specification name="Illustrative storey-to-space aggregation" ifcVersion="IFC4">
+      <idsx:applicability minOccurs="0" maxOccurs="unbounded">
+        <ids:entity><ids:name><ids:simpleValue>IFCBUILDINGSTOREY</ids:simpleValue></ids:name></ids:entity>
+      </idsx:applicability>
+      <idsx:requirements>
+        <idsx:relationshipRequirement minOccurs="1" maxOccurs="unbounded" sourceRole="RelatingObject">
+          <idsx:relatedEntity role="RelatedObjects">
+            <idsx:entity><ids:name><ids:simpleValue>IFCSPACE</ids:simpleValue></ids:name></idsx:entity>
+          </idsx:relatedEntity>
+          <idsx:relationshipClass><idsx:simpleValue>IfcRelAggregates</idsx:simpleValue></idsx:relationshipClass>
+        </idsx:relationshipRequirement>
+      </idsx:requirements>
+    </idsx:specification>
+  </idsx:specifications>
+</idsx:relationshipPackage>

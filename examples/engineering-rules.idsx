@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<idsx:rulePackage xmlns:idsx="https://w3id.org/idsx" languageVersion="0.3">
+  <idsx:metadata>
+    <idsx:title>Illustrative numeric comparison</idsx:title>
+    <idsx:auditType><idsx:simpleValue>engineering-rules</idsx:simpleValue></idsx:auditType>
+  </idsx:metadata>
+  <idsx:rule id="DEMO-01" modality="must">
+    <idsx:title>Compare two literal values</idsx:title>
+    <idsx:requirementText>The first illustrative integer shall be greater than or equal to the second.</idsx:requirementText>
+    <idsx:passMessage>The comparison is true.</idsx:passMessage>
+    <idsx:failureMessage>The comparison is false.</idsx:failureMessage>
+    <idsx:notApplicableMessage>The rule is not applicable.</idsx:notApplicableMessage>
+    <idsx:constraint>
+      <idsx:compare op="ge">
+        <idsx:left><idsx:value datatype="integer">3</idsx:value></idsx:left>
+        <idsx:right><idsx:value datatype="integer">2</idsx:value></idsx:right>
+      </idsx:compare>
+    </idsx:constraint>
+  </idsx:rule>
+</idsx:rulePackage>

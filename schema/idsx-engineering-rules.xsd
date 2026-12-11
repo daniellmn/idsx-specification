@@ -1,0 +1,902 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:idsx="https://w3id.org/idsx"
+    xmlns:ids="http://standards.buildingsmart.org/IDS"
+    targetNamespace="https://w3id.org/idsx"
+    elementFormDefault="qualified"
+    attributeFormDefault="unqualified">
+
+  <xs:annotation><xs:documentation>
+    IDSX 0.3 engineering rules — native IDS types prototype.
+    Strict auditType metadata; exact version lexical value.
+    Separate semantic validation remains mandatory.
+  </xs:documentation></xs:annotation>
+  <xs:import namespace="http://standards.buildingsmart.org/IDS"
+             schemaLocation="http://standards.buildingsmart.org/IDS/1.0/ids.xsd"/>
+
+  <xs:simpleType name="NonBlankText">
+    <xs:restriction base="xs:token"><xs:minLength value="1"/></xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CandidateLanguageVersion">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="0.3"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="BindingKind">
+    <xs:restriction base="xs:token">
+      <xs:enumeration value="one"/>
+      <xs:enumeration value="collection"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ComparisonOp">
+    <xs:restriction base="xs:token">
+      <xs:enumeration value="eq"/>
+      <xs:enumeration value="ne"/>
+      <xs:enumeration value="lt"/>
+      <xs:enumeration value="le"/>
+      <xs:enumeration value="gt"/>
+      <xs:enumeration value="ge"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="AccessorKind">
+    <xs:restriction base="xs:token">
+      <xs:enumeration value="attribute"/>
+      <xs:enumeration value="property"/>
+      <!-- Existing conditioned table-state predicate; not an arbitrary table accessor. -->
+      <xs:enumeration value="table-state"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="LiteralDataType">
+    <xs:restriction base="xs:token">
+      <xs:enumeration value="integer"/>
+      <xs:enumeration value="decimal"/>
+      <xs:enumeration value="boolean"/>
+      <xs:enumeration value="string"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Syntax only: function membership, arity and argument types are V-SEM. -->
+  <xs:simpleType name="VersionedOperationRef">
+    <xs:restriction base="xs:token">
+      <xs:pattern value="[^@ ]+@[^@ ]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Modality">
+    <xs:restriction base="xs:token">
+      <xs:enumeration value="must"/>
+      <xs:enumeration value="must-not"/>
+      <xs:enumeration value="should"/>
+      <xs:enumeration value="should-not"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="OccursUpper">
+    <xs:union memberTypes="xs:nonNegativeInteger">
+      <xs:simpleType>
+        <xs:restriction base="xs:token">
+          <xs:enumeration value="unbounded"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:union>
+  </xs:simpleType>
+
+  <xs:complexType name="AuditTypeWrapper">
+    <xs:sequence>
+      <xs:element name="simpleValue">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="engineering-rules"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PackageMetadata">
+    <xs:sequence>
+      <xs:element name="title" type="idsx:NonBlankText"/>
+      <xs:element name="auditType" type="idsx:AuditTypeWrapper"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- V-SEM-13/15: exact revision/version resolution is semantic. -->
+  <xs:complexType name="CapabilityRequirement">
+    <xs:attribute name="capability" type="idsx:NonBlankText" use="required"/>
+    <xs:attribute name="version" type="idsx:NonBlankText" use="required"/>
+    <xs:attribute name="required" default="true">
+      <xs:simpleType><xs:restriction base="xs:string">
+        <xs:enumeration value="true"/><xs:enumeration value="false"/>
+      </xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+  <xs:complexType name="NormativeDependency">
+    <xs:attribute name="id" type="xs:NCName" use="required"/>
+    <xs:attribute name="familyId" type="idsx:NonBlankText" use="required"/>
+    <xs:attribute name="revisionId" type="idsx:NonBlankText"/>
+    <xs:attribute name="resolution" default="exact">
+      <xs:simpleType><xs:restriction base="xs:token">
+        <xs:enumeration value="exact"/><xs:enumeration value="active-profile"/>
+      </xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:complexType name="SourceDeclaration">
+    <xs:attribute name="id" type="xs:NCName" use="required"/>
+    <xs:attribute name="familyId" type="idsx:NonBlankText" use="required"/>
+    <xs:attribute name="revisionId" type="idsx:NonBlankText" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="SourceRef">
+    <xs:attribute name="ref" type="xs:NCName" use="required"/>
+    <xs:attribute name="locator" type="idsx:NonBlankText" use="required"/>
+  </xs:complexType>
+
+  <!-- NativeIdsFacetSelector is supplied by the importing profile. -->
+
+  <xs:complexType name="NamedRef">
+    <xs:attribute name="name" type="xs:NCName" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="LiteralRef">
+    <xs:attribute name="ref" type="idsx:NonBlankText" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="RelatedCollection">
+    <xs:sequence>
+      <xs:element name="from">
+        <xs:complexType><xs:choice>
+          <xs:element name="variableRef" type="idsx:NamedRef"/>
+          <xs:element name="bindingRef" type="idsx:NamedRef"/>
+        </xs:choice></xs:complexType>
+      </xs:element>
+      <xs:element name="relation" type="idsx:LiteralRef"/>
+      <xs:element name="path" type="idsx:LiteralRef"/>
+      <xs:element name="targetSelector" type="idsx:NativeIdsFacetSelector"
+                  minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="SelectedCollection">
+    <xs:sequence>
+      <xs:element name="selector" type="idsx:NativeIdsFacetSelector"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Structural operand kinds only; map signatures and resolved values are V-SEM. -->
+  <xs:complexType name="MapLookup">
+    <xs:sequence>
+      <xs:element name="key" type="idsx:ScalarOperand" minOccurs="1" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="mapRef" type="idsx:NonBlankText" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="ConditionalExpression">
+    <xs:sequence>
+      <xs:element name="if" type="idsx:Formula"/>
+      <xs:element name="then" type="idsx:ScalarOperand"/>
+      <xs:element name="else" type="idsx:ScalarOperand"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:simpleType name="OrderOperator">
+    <xs:restriction base="xs:token">
+      <xs:enumeration value="before"/>
+      <xs:enumeration value="after"/>
+      <xs:enumeration value="immediately-precedes"/>
+      <xs:enumeration value="immediately-follows"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="CollectionOrderFormula">
+    <xs:sequence>
+      <xs:element name="first" type="idsx:ScalarOperand"/>
+      <xs:element name="second" type="idsx:ScalarOperand"/>
+      <xs:element name="collection" type="idsx:CollectionOperand"/>
+    </xs:sequence>
+    <xs:attribute name="op" type="idsx:OrderOperator" use="required"/>
+  </xs:complexType>
+  <!-- Registered signatures determine exact wrapper types and arity. -->
+  <xs:complexType name="PredicateFunction">
+    <xs:group ref="idsx:OperationArguments" minOccurs="0" maxOccurs="unbounded"/>
+    <xs:attribute name="ref" type="idsx:VersionedOperationRef" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="CollectionOperand">
+    <xs:choice>
+      <xs:element name="function" type="idsx:ScalarFunction"/>
+      <xs:element name="lookup" type="idsx:MapLookup"/>
+      <xs:element name="selectedCollection" type="idsx:SelectedCollection"/>
+      <xs:element name="relatedCollection" type="idsx:RelatedCollection"/>
+      <xs:element name="collectionRef" type="idsx:NamedRef"/>
+      <xs:element name="explicitSet" type="idsx:ExplicitSet"/>
+      <xs:element name="union" type="idsx:CollectionJunction"/>
+      <xs:element name="intersection" type="idsx:CollectionJunction"/>
+      <xs:element name="difference" type="idsx:CollectionDifference"/>
+      <xs:element name="orderedCollection" type="idsx:OrderedCollection"/>
+      <xs:element name="filteredCollection" type="idsx:FilteredCollection"/>
+      <xs:element name="mappedCollection" type="idsx:MappedCollection"/>
+      <xs:element name="parameterRef" type="idsx:NamedRef"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <!-- XSD 1.0 cannot select an element's lexical text type based on its
+       datatype attribute. Typed value lexical validation belongs to V-SEM. -->
+  <xs:complexType name="ScalarLiteral">
+    <xs:simpleContent><xs:extension base="xs:string">
+      <xs:attribute name="datatype" type="idsx:LiteralDataType" use="required"/>
+      <xs:attribute name="unit" type="idsx:NonBlankText"/>
+    </xs:extension></xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="DataAccessor">
+    <xs:attribute name="kind" type="idsx:AccessorKind" use="required"/>
+    <xs:attribute name="ref" type="idsx:NonBlankText" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="DataOperand">
+    <xs:sequence>
+      <xs:element name="accessor" type="idsx:DataAccessor"/>
+      <xs:element name="context" type="idsx:EvidenceContext" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="subject" type="xs:NCName" use="required"/>
+  </xs:complexType>
+
+  <xs:group name="OperationArguments">
+    <xs:choice>
+      <xs:element name="arg" type="idsx:ScalarOperand"/>
+      <xs:element name="collectionArg" type="idsx:CollectionOperand"/>
+      <xs:element name="selectorArg" type="idsx:NativeIdsFacetSelector"/>
+      <xs:element name="collection" type="idsx:CollectionOperand"/>
+    </xs:choice>
+  </xs:group>
+  <xs:complexType name="ScalarFunction">
+    <xs:group ref="idsx:OperationArguments" minOccurs="0" maxOccurs="unbounded"/>
+    <xs:attribute name="ref" type="idsx:VersionedOperationRef" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="ScalarAggregate">
+    <xs:sequence>
+      <xs:element name="collection" type="idsx:CollectionOperand"/>
+    </xs:sequence>
+    <xs:attribute name="ref" type="idsx:VersionedOperationRef"
+                  use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="TemporalIntervalExpression">
+    <xs:sequence>
+      <xs:element name="start" type="idsx:ScalarOperand"/>
+      <xs:element name="end" type="idsx:ScalarOperand"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Generic action occurrence is a value expression, not a command.
+       Presence in XML must never be interpreted as evidence it occurred. -->
+  <xs:complexType name="ActionParam">
+    <xs:complexContent>
+      <xs:extension base="idsx:ScalarOperand">
+        <xs:attribute name="name" type="xs:NCName" use="required"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ActionOccurrenceExpression">
+    <xs:sequence>
+      <xs:element name="actor" type="idsx:ScalarOperand" minOccurs="0"/>
+      <xs:element name="target" type="idsx:ScalarOperand" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="param" type="idsx:ActionParam" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="context" type="idsx:EvidenceContext" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="ref" type="idsx:NonBlankText" use="required"/>
+  </xs:complexType>
+
+  <!-- All template parameter references are eliminated before the semantic
+       kernel executes. These branches belong to pre-expansion syntax only. -->
+  <xs:simpleType name="TemplateParameterKind">
+    <xs:restriction base="xs:token">
+      <xs:enumeration value="value"/><xs:enumeration value="expression"/>
+      <xs:enumeration value="one"/><xs:enumeration value="collection"/>
+      <xs:enumeration value="selector"/><xs:enumeration value="formula"/>
+      <xs:enumeration value="event"/><xs:enumeration value="interval"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="TemplateParameter">
+    <xs:attribute name="name" type="xs:NCName" use="required"/>
+    <xs:attribute name="kind" type="idsx:TemplateParameterKind" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="ParameterArgument">
+    <xs:choice>
+      <xs:element name="expression" type="idsx:ScalarOperand"/>
+      <xs:element name="formula" type="idsx:Formula"/>
+      <xs:element name="collection" type="idsx:CollectionOperand"/>
+      <xs:element name="selector" type="idsx:NativeIdsFacetSelector"/>
+    </xs:choice>
+    <xs:attribute name="name" type="xs:NCName" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="TypedIdiomCall">
+    <xs:sequence>
+      <xs:element name="arg" type="idsx:ParameterArgument"
+                  minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="ref" type="idsx:VersionedOperationRef" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="ScalarOperand">
+    <xs:choice>
+      <xs:element name="lookup" type="idsx:MapLookup"/>
+      <xs:element name="conditional" type="idsx:ConditionalExpression"/>
+      <xs:element name="value" type="idsx:ScalarLiteral"/>
+      <xs:element name="data" type="idsx:DataOperand"/>
+      <xs:element name="bindingRef" type="idsx:NamedRef"/>
+      <xs:element name="variableRef" type="idsx:NamedRef"/>
+      <xs:element name="symbolRef" type="idsx:NamedRef"/>
+      <xs:element name="function" type="idsx:ScalarFunction"/>
+      <xs:element name="aggregate" type="idsx:ScalarAggregate"/>
+      <xs:element name="eventRef" type="idsx:NamedRef"/>
+      <xs:element name="intervalRef" type="idsx:NamedRef"/>
+      <xs:element name="eventWhen" type="idsx:Formula"/>
+      <xs:element name="interval" type="idsx:TemporalIntervalExpression"/>
+      <xs:element name="actionOccurrence" type="idsx:ActionOccurrenceExpression"/>
+      <xs:element name="parameterRef" type="idsx:NamedRef"/>
+      <xs:element name="expressionIdiom" type="idsx:TypedIdiomCall"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="ExplicitSet">
+    <xs:sequence>
+      <xs:element name="item" type="idsx:ScalarOperand" minOccurs="1" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="CollectionJunction">
+    <xs:sequence>
+      <xs:element name="collection" type="idsx:CollectionOperand"
+                  minOccurs="2" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="CollectionDifference">
+    <xs:sequence>
+      <xs:element name="left" type="idsx:CollectionOperand"/>
+      <xs:element name="right" type="idsx:CollectionOperand"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:simpleType name="SortDirection">
+    <xs:restriction base="xs:token">
+      <xs:enumeration value="ascending"/>
+      <xs:enumeration value="descending"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="SortBy">
+    <xs:sequence>
+      <xs:element name="key" type="idsx:ScalarOperand"/>
+    </xs:sequence>
+    <xs:attribute name="variable" type="xs:NCName" use="required"/>
+    <xs:attribute name="direction" type="idsx:SortDirection" default="ascending"/>
+  </xs:complexType>
+
+  <xs:complexType name="OrderedCollection">
+    <xs:sequence>
+      <xs:element name="collection" type="idsx:CollectionOperand"/>
+      <xs:choice>
+        <xs:element name="nativeOrder" type="idsx:LiteralRef"/>
+        <xs:element name="sortBy" type="idsx:SortBy"/>
+      </xs:choice>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="FilteredCollection">
+    <xs:sequence>
+      <xs:element name="collection" type="idsx:CollectionOperand"/>
+      <xs:element name="where" type="idsx:Formula"/>
+    </xs:sequence>
+    <xs:attribute name="variable" type="xs:NCName" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="MappedCollection">
+    <xs:sequence>
+      <xs:element name="collection" type="idsx:CollectionOperand"/>
+      <xs:element name="map" type="idsx:ScalarOperand"/>
+    </xs:sequence>
+    <xs:attribute name="variable" type="xs:NCName" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="MemberOfFormula">
+    <xs:sequence>
+      <xs:element name="value" type="idsx:ScalarOperand"/>
+      <xs:element name="set" type="idsx:CollectionOperand"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="CompareFormula">
+    <xs:sequence>
+      <xs:element name="left" type="idsx:ScalarOperand"/>
+      <xs:element name="right" type="idsx:ScalarOperand"/>
+    </xs:sequence>
+    <xs:attribute name="op" type="idsx:ComparisonOp" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="CardinalityFormula">
+    <xs:sequence>
+      <xs:element name="collection" type="idsx:CollectionOperand"/>
+    </xs:sequence>
+    <xs:attribute name="min" type="xs:nonNegativeInteger" use="required"/>
+    <xs:attribute name="max" type="idsx:OccursUpper" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="ForEachFormula">
+    <xs:sequence>
+      <xs:element name="in" type="idsx:CollectionOperand"/>
+      <xs:element name="satisfies" type="idsx:Formula"/>
+    </xs:sequence>
+    <xs:attribute name="variable" type="xs:NCName" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="ImplicationFormula">
+    <xs:sequence>
+      <xs:element name="antecedent" type="idsx:Formula"/>
+      <xs:element name="consequent" type="idsx:Formula"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Claim and contextual evidence require separate semantic checks for
+       binding identity, duplicate dimensions, complete evidence universes,
+       exact normative revision identity, and assurance provenance. -->
+  <xs:complexType name="EvidenceContext">
+    <xs:attribute name="dimension" type="idsx:NonBlankText" use="required"/>
+    <xs:attribute name="ref" type="idsx:NonBlankText"/>
+    <xs:attribute name="variable" type="xs:NCName"/>
+    <xs:attribute name="eventRef" type="xs:NCName"/>
+    <xs:attribute name="intervalRef" type="xs:NCName"/>
+  </xs:complexType>
+
+  <xs:simpleType name="AssuranceBasis">
+    <xs:restriction base="xs:token">
+      <xs:enumeration value="deterministic-rule"/>
+      <xs:enumeration value="approved-assertion"/>
+      <xs:enumeration value="human-review"/>
+      <xs:enumeration value="external-certification"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="NormativeReference">
+    <!-- XSD 1.0 cannot require exactly one of @ref OR the pair
+         @familyId/@revisionId; V-SEM-13 is still mandatory. -->
+    <xs:attribute name="ref" type="idsx:NonBlankText"/>
+    <xs:attribute name="familyId" type="idsx:NonBlankText"/>
+    <xs:attribute name="revisionId" type="idsx:NonBlankText"/>
+    <xs:attribute name="locator" type="idsx:NonBlankText"/>
+    <xs:attribute name="resolution" default="exact">
+      <xs:simpleType><xs:restriction base="xs:token">
+        <xs:enumeration value="exact"/>
+        <xs:enumeration value="active-profile"/>
+      </xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:complexType name="EvidenceExistsFormula">
+    <xs:sequence>
+      <xs:element name="evidenceRef" type="idsx:LiteralRef" minOccurs="0"/>
+      <xs:element name="artifactType" type="idsx:LiteralRef" minOccurs="0"/>
+      <xs:element name="subject" type="idsx:ScalarOperand" minOccurs="0"/>
+      <xs:element name="context" type="idsx:EvidenceContext"
+                  minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="claim" type="idsx:Formula" minOccurs="0"/>
+      <xs:element name="assuranceBasis" type="idsx:AssuranceBasis" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="variable" type="xs:NCName"/>
+  </xs:complexType>
+
+  <xs:complexType name="ConformsToFormula">
+    <xs:sequence>
+      <xs:element name="subject" type="idsx:ScalarOperand"/>
+      <xs:element name="normativeRef" type="idsx:NormativeReference"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="TemporalOrderFormula">
+    <xs:sequence>
+      <xs:element name="first" type="idsx:ScalarOperand"/>
+      <xs:element name="second" type="idsx:ScalarOperand"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="TemporalAtFormula">
+    <xs:sequence>
+      <xs:element name="subject" type="idsx:ScalarOperand"/>
+      <xs:element name="instant" type="idsx:ScalarOperand"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="TemporalDuringFormula">
+    <xs:sequence>
+      <xs:element name="subject" type="idsx:ScalarOperand"/>
+      <xs:element name="interval" type="idsx:ScalarOperand"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:simpleType name="EquivalenceKind">
+    <xs:restriction base="xs:token">
+      <xs:enumeration value="equivalent-on"/>
+      <xs:enumeration value="represents"/>
+      <xs:enumeration value="within-domain-of"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="EngineeringEquivalenceFormula">
+    <xs:sequence>
+      <xs:element name="candidate" type="idsx:ScalarOperand"/>
+      <xs:element name="reference" type="idsx:ScalarOperand"/>
+      <xs:element name="dimension" type="idsx:LiteralRef" minOccurs="1" maxOccurs="unbounded"/>
+      <xs:element name="evidenceRef" type="idsx:LiteralRef" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="kind" type="idsx:EquivalenceKind" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="ActionOccurredFormula">
+    <xs:sequence>
+      <xs:element name="occurrence">
+        <xs:complexType><xs:sequence>
+          <xs:element name="actionOccurrence" type="idsx:ActionOccurrenceExpression"/>
+        </xs:sequence></xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ForDurationFormula">
+    <xs:sequence>
+      <xs:element name="condition" type="idsx:Formula"/>
+      <xs:element name="threshold" type="idsx:ScalarOperand"/>
+    </xs:sequence>
+    <xs:attribute name="op" type="idsx:ComparisonOp" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="UntilFormula">
+    <xs:sequence>
+      <xs:element name="condition" type="idsx:Formula"/>
+      <xs:element name="termination">
+        <xs:complexType><xs:choice>
+          <xs:element name="formula" type="idsx:Formula"/>
+          <xs:element name="event" type="idsx:ScalarOperand"/>
+        </xs:choice></xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:group name="FormulaChoice">
+    <xs:choice>
+      <xs:element name="order" type="idsx:CollectionOrderFormula"/>
+      <xs:element name="predicateFunction" type="idsx:PredicateFunction"/>
+      <xs:element name="forEach" type="idsx:ForEachFormula"/>
+      <xs:element name="exists" type="idsx:ForEachFormula"/>
+      <xs:element name="implies" type="idsx:ImplicationFormula"/>
+      <xs:element name="cardinality" type="idsx:CardinalityFormula"/>
+      <xs:element name="compare" type="idsx:CompareFormula"/>
+      <xs:element name="memberOf" type="idsx:MemberOfFormula"/>
+      <xs:element name="evidenceExists" type="idsx:EvidenceExistsFormula"/>
+      <xs:element name="conformsTo" type="idsx:ConformsToFormula"/>
+      <xs:element name="before" type="idsx:TemporalOrderFormula"/>
+      <xs:element name="after" type="idsx:TemporalOrderFormula"/>
+      <xs:element name="at" type="idsx:TemporalAtFormula"/>
+      <xs:element name="during" type="idsx:TemporalDuringFormula"/>
+      <xs:element name="equivalent" type="idsx:EngineeringEquivalenceFormula"/>
+      <xs:element name="actionOccurred" type="idsx:ActionOccurredFormula"/>
+      <xs:element name="forDuration" type="idsx:ForDurationFormula"/>
+      <xs:element name="until" type="idsx:UntilFormula"/>
+      <xs:element name="parameterRef" type="idsx:NamedRef"/>
+      <xs:element name="formulaIdiom" type="idsx:TypedIdiomCall"/>
+      <xs:element name="and" type="idsx:LogicalJunction"/>
+      <xs:element name="or" type="idsx:LogicalJunction"/>
+      <xs:element name="not" type="idsx:LogicalNegation"/>
+    </xs:choice>
+  </xs:group>
+
+  <xs:complexType name="Formula">
+    <xs:group ref="idsx:FormulaChoice"/>
+  </xs:complexType>
+
+  <xs:complexType name="LogicalJunction">
+    <xs:group ref="idsx:FormulaChoice" minOccurs="2" maxOccurs="unbounded"/>
+  </xs:complexType>
+
+  <xs:complexType name="LogicalNegation">
+    <xs:group ref="idsx:FormulaChoice"/>
+  </xs:complexType>
+
+  <!-- Historical exploratory alternatives are not confirmed mappings.
+       Scope, distinct IDs and bind kind='one' are checked semantically. -->
+  <xs:complexType name="CandidateBindingAlternative">
+    <xs:choice>
+      <xs:element name="selector" type="idsx:NativeIdsFacetSelector"/>
+      <xs:element name="expression" type="idsx:ScalarOperand"/>
+      <xs:element name="collection" type="idsx:CollectionOperand"/>
+    </xs:choice>
+    <xs:attribute name="id" type="xs:NCName" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="BoundSelector">
+    <xs:choice>
+      <xs:element name="selector" type="idsx:NativeIdsFacetSelector"/>
+      <xs:element name="expression" type="idsx:ScalarOperand"/>
+      <xs:element name="collection" type="idsx:CollectionOperand"/>
+      <xs:element name="candidateBinding" type="idsx:CandidateBindingAlternative"
+                  minOccurs="2" maxOccurs="unbounded"/>
+    </xs:choice>
+    <xs:attribute name="name" type="xs:NCName" use="required"/>
+    <xs:attribute name="kind" type="idsx:BindingKind" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="SymbolDefinition">
+    <xs:sequence>
+      <xs:element name="target">
+        <xs:complexType><xs:choice>
+          <xs:element name="symbolRef" type="idsx:NamedRef"/>
+          <xs:element name="eventRef" type="idsx:NamedRef"/>
+          <xs:element name="intervalRef" type="idsx:NamedRef"/>
+        </xs:choice></xs:complexType>
+      </xs:element>
+      <xs:element name="expression" type="idsx:ScalarOperand"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ExpectedActionEvidence">
+    <xs:sequence>
+      <xs:element name="artifactType" type="idsx:LiteralRef" minOccurs="0"/>
+      <xs:element name="context" type="idsx:EvidenceContext"
+                  minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="assuranceBasis" type="idsx:AssuranceBasis"
+                  minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="NormativeAction">
+    <xs:sequence>
+      <xs:element name="actor" type="idsx:ScalarOperand" minOccurs="0"/>
+      <xs:element name="target" type="idsx:ScalarOperand"
+                  minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="param" type="idsx:ActionParam"
+                  minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="context" type="idsx:EvidenceContext"
+                  minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="expectedEvidence" type="idsx:ExpectedActionEvidence"
+                  minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="ref" type="idsx:NonBlankText" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="EngineeringRule">
+    <xs:sequence>
+      <!-- 0.2-draft human-metadata envelope; not retroactively imposed on 0.1-draft. -->
+      <xs:element name="title" type="idsx:NonBlankText"/>
+      <xs:element name="requirementText" type="idsx:NonBlankText"/>
+      <xs:element name="sourceText" type="idsx:NonBlankText" minOccurs="0"/>
+      <xs:element name="passMessage" type="idsx:NonBlankText"/>
+      <xs:element name="failureMessage" type="idsx:NonBlankText"/>
+      <xs:element name="notApplicableMessage" type="idsx:NonBlankText"/>
+      <xs:element name="source" type="idsx:SourceRef" minOccurs="0"/>
+      <xs:element name="bind" type="idsx:BoundSelector"
+                  minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="when" type="idsx:Formula" minOccurs="0"/>
+      <xs:choice>
+        <xs:element name="constraint" type="idsx:Formula"/>
+        <xs:element name="definition" type="idsx:SymbolDefinition"/>
+        <xs:element name="action" type="idsx:NormativeAction"/>
+        <xs:element name="actionIdiom" type="idsx:TypedIdiomCall"/>
+      </xs:choice>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:NCName" use="required"/>
+    <!-- A definition does not require modality in current grammar. The
+         constraint-specific modality obligation, if any, needs semantic
+         validation under XSD 1.0 shared rule-type design. -->
+    <xs:attribute name="modality" type="idsx:Modality"/>
+  </xs:complexType>
+
+  <xs:simpleType name="LibraryKind">
+    <xs:restriction base="xs:token">
+      <xs:enumeration value="idiom"/><xs:enumeration value="map"/>
+      <xs:enumeration value="function"/><xs:enumeration value="predicate"/>
+      <xs:enumeration value="selector"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="LibraryDeclaration">
+    <xs:attribute name="id" type="idsx:NonBlankText" use="required"/>
+    <xs:attribute name="kind" type="idsx:LibraryKind" use="required"/>
+    <xs:attribute name="version" type="idsx:NonBlankText" use="required"/>
+    <xs:attribute name="href" type="idsx:NonBlankText" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="RuleBlockDeclaration">
+    <xs:sequence>
+      <xs:element name="parameter" type="idsx:TemplateParameter"
+                  minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="rule" type="idsx:EngineeringRule"
+                  minOccurs="1" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:NCName" use="required"/>
+    <xs:attribute name="version" type="idsx:NonBlankText" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="RuleReplacement">
+    <xs:sequence><xs:element name="rule" type="idsx:EngineeringRule"/></xs:sequence>
+    <xs:attribute name="ruleId" type="xs:NCName" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="RuleAddition">
+    <xs:sequence><xs:element name="rule" type="idsx:EngineeringRule"/></xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="RuleSuppression">
+    <xs:attribute name="ruleId" type="xs:NCName" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="RuleBlockUse">
+    <xs:sequence>
+      <xs:element name="bindParameter" type="idsx:ParameterArgument"
+                  minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="suppress" type="idsx:RuleSuppression"
+                  minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="replace" type="idsx:RuleReplacement"
+                  minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="add" type="idsx:RuleAddition"
+                  minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="ref" type="idsx:VersionedOperationRef" use="required"/>
+  </xs:complexType>
+  <xs:simpleType name="IdiomResultKind">
+    <xs:restriction base="xs:token">
+      <xs:enumeration value="expression"/><xs:enumeration value="formula"/>
+      <xs:enumeration value="action"/><xs:enumeration value="rules"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="IdiomExpansion">
+    <!-- The resultKind-dependent category and arity are V-SEM-07.
+         The union is closed and shares the types of the rule grammar. -->
+    <xs:choice minOccurs="1" maxOccurs="unbounded">
+      <xs:element name="lookup" type="idsx:MapLookup"/>
+      <xs:element name="conditional" type="idsx:ConditionalExpression"/>
+      <xs:element name="value" type="idsx:ScalarLiteral"/>
+      <xs:element name="data" type="idsx:DataOperand"/>
+      <xs:element name="bindingRef" type="idsx:NamedRef"/>
+      <xs:element name="variableRef" type="idsx:NamedRef"/>
+      <xs:element name="symbolRef" type="idsx:NamedRef"/>
+      <xs:element name="function" type="idsx:ScalarFunction"/>
+      <xs:element name="aggregate" type="idsx:ScalarAggregate"/>
+      <xs:element name="eventRef" type="idsx:NamedRef"/>
+      <xs:element name="intervalRef" type="idsx:NamedRef"/>
+      <xs:element name="eventWhen" type="idsx:Formula"/>
+      <xs:element name="interval" type="idsx:TemporalIntervalExpression"/>
+      <xs:element name="actionOccurrence" type="idsx:ActionOccurrenceExpression"/>
+      <xs:element name="parameterRef" type="idsx:NamedRef"/>
+      <xs:element name="expressionIdiom" type="idsx:TypedIdiomCall"/>
+      <xs:element name="order" type="idsx:CollectionOrderFormula"/>
+      <xs:element name="predicateFunction" type="idsx:PredicateFunction"/>
+      <xs:element name="forEach" type="idsx:ForEachFormula"/>
+      <xs:element name="exists" type="idsx:ForEachFormula"/>
+      <xs:element name="implies" type="idsx:ImplicationFormula"/>
+      <xs:element name="cardinality" type="idsx:CardinalityFormula"/>
+      <xs:element name="compare" type="idsx:CompareFormula"/>
+      <xs:element name="memberOf" type="idsx:MemberOfFormula"/>
+      <xs:element name="evidenceExists" type="idsx:EvidenceExistsFormula"/>
+      <xs:element name="conformsTo" type="idsx:ConformsToFormula"/>
+      <xs:element name="before" type="idsx:TemporalOrderFormula"/>
+      <xs:element name="after" type="idsx:TemporalOrderFormula"/>
+      <xs:element name="at" type="idsx:TemporalAtFormula"/>
+      <xs:element name="during" type="idsx:TemporalDuringFormula"/>
+      <xs:element name="equivalent" type="idsx:EngineeringEquivalenceFormula"/>
+      <xs:element name="actionOccurred" type="idsx:ActionOccurredFormula"/>
+      <xs:element name="forDuration" type="idsx:ForDurationFormula"/>
+      <xs:element name="until" type="idsx:UntilFormula"/>
+      <xs:element name="formulaIdiom" type="idsx:TypedIdiomCall"/>
+      <xs:element name="and" type="idsx:LogicalJunction"/>
+      <xs:element name="or" type="idsx:LogicalJunction"/>
+      <xs:element name="not" type="idsx:LogicalNegation"/>
+      <xs:element name="action" type="idsx:NormativeAction"/>
+      <xs:element name="actionIdiom" type="idsx:TypedIdiomCall"/>
+      <xs:element name="rule" type="idsx:EngineeringRule"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:complexType name="IdiomDefinition">
+    <xs:sequence>
+      <xs:element name="parameter" type="idsx:TemplateParameter"
+                  minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="expansion" type="idsx:IdiomExpansion"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:NCName" use="required"/>
+    <xs:attribute name="resultKind" type="idsx:IdiomResultKind" use="required"/>
+  </xs:complexType>
+  <!-- Standalone library is versioned separately from the engineering
+       rules package, and loaded via path-contained libraryDecl. -->
+  <xs:element name="idiomLibrary">
+    <xs:complexType>
+      <xs:sequence><xs:element name="idiom" type="idsx:IdiomDefinition"
+                    minOccurs="1" maxOccurs="unbounded"/></xs:sequence>
+      <xs:attribute name="id" type="idsx:NonBlankText" use="required"/>
+      <xs:attribute name="version" type="idsx:NonBlankText" use="required"/>
+    </xs:complexType>
+    <xs:key name="UniqueIdiomId">
+      <xs:selector xpath="idsx:idiom"/><xs:field xpath="@id"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="rulePackage">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="metadata" type="idsx:PackageMetadata"/>
+        <xs:element name="requires" type="idsx:CapabilityRequirement"
+                    minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="normativeDependency" type="idsx:NormativeDependency"
+                    minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="libraryDecl" type="idsx:LibraryDeclaration"
+                    minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="sourceDecl" type="idsx:SourceDeclaration"
+                    minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="selector" type="idsx:NamedSelector"
+                    minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="ruleBlock" type="idsx:RuleBlockDeclaration"
+                    minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="useRuleBlock" type="idsx:RuleBlockUse"
+                    minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="applyRuleIdiom" type="idsx:TypedIdiomCall"
+                    minOccurs="0" maxOccurs="unbounded"/>
+        <!-- The semantic expansion gate must enforce >=1 *executable* rule. -->
+        <xs:element name="rule" type="idsx:EngineeringRule"
+                    minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="languageVersion"
+                    type="idsx:CandidateLanguageVersion" use="required"/>
+    </xs:complexType>
+    <xs:key name="UniqueRuleId">
+      <xs:selector xpath="idsx:rule"/>
+      <xs:field xpath="@id"/>
+    </xs:key>
+    <!-- Preserve slice-12 package identity constraint; runtime also enforces
+         one candidate-bearing binding and checks all expanded alternatives. -->
+    <xs:unique name="UniqueCandidateBindingId">
+      <xs:selector xpath="idsx:rule/idsx:bind/idsx:candidateBinding"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+    <xs:key name="UniqueNamedSelectorId">
+      <xs:selector xpath="idsx:selector"/><xs:field xpath="@id"/>
+    </xs:key>
+    <xs:key name="UniqueNormativeDependencyId">
+      <xs:selector xpath="idsx:normativeDependency"/><xs:field xpath="@id"/>
+    </xs:key>
+    <xs:key name="UniqueSourceDeclarationId">
+      <xs:selector xpath="idsx:sourceDecl"/>
+      <xs:field xpath="@id"/>
+    </xs:key>
+  </xs:element>
+  <xs:complexType name="NativeIdsFacetSelector">
+    <xs:choice>
+      <xs:choice minOccurs="1" maxOccurs="unbounded">
+        <xs:element name="entity" type="ids:entityType"/>
+        <xs:element name="classification" type="ids:classificationType"/>
+        <!-- Native IDS types retain their original qualified children; only the facet envelope belongs to IDSX. -->
+        <!-- Existing IDSX exact-identity selector; never an IDS classification alias. -->
+        <xs:element name="semanticClassSelector">
+          <xs:complexType>
+            <xs:attribute name="uri" type="xs:anyURI" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+      <!-- A reference or function is a complete selector expression, never an
+           implicit extra atom in the native IDS conjunction. -->
+      <xs:element name="selectorRef" type="idsx:SelectorReference"/>
+      <xs:element name="parameterRef" type="idsx:NamedRef"/>
+      <xs:element name="selectorFunction" type="idsx:SelectorFunction"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:complexType name="NamedSelector">
+    <xs:complexContent><xs:extension base="idsx:NativeIdsFacetSelector">
+      <xs:attribute name="id" type="xs:NCName" use="required"/>
+    </xs:extension></xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="SelectorReference">
+    <xs:attribute name="ref" type="xs:NCName" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="SelectorFunction">
+    <xs:group ref="idsx:OperationArguments" minOccurs="0" maxOccurs="unbounded"/>
+    <xs:attribute name="ref" type="idsx:VersionedOperationRef" use="required"/>
+  </xs:complexType>
+</xs:schema>
