@@ -15,6 +15,17 @@ The optional relationship metadata element `generationSource` accepts `machine-g
 
 Legacy IDSX documents are not automatically valid against the 0.3 native schemas. Migrate copies, not original files. Select the matching profile explicitly.
 
+## Permanent schema identifiers
+
+Use the versioned public schema location for the corresponding profile in `xsi:schemaLocation`. The namespace remains `https://w3id.org/idsx` (no trailing slash).
+
+| Profile | Canonical schema location |
+| --- | --- |
+| Engineering rules and idiom libraries | `https://w3id.org/idsx/0.3/engineering-rules.xsd` |
+| Allowed relationships | `https://w3id.org/idsx/0.3/allowed-relationships.xsd` |
+
+These URLs resolve to immutable schema files in public commit `a613583e95cee60d545764f68e96cca72bcba09b`. For offline use, select a trusted local copy of the matching schema and verify its SHA-256 (engineering rules: `347884ff352c3176c991e306bf8caec6aab7b879260543ca022c158aee3ef88e`; allowed relationships: `6224d6d74ec51c6a9c755693e918efc01ac2e73dc884bc235aa2d7317c3f1ced`). The document's schema location is a hint, not authority to download arbitrary resources during validation. The original IDS dependency resolution below still applies.
+
 ## Dependency resolution
 
 The imported URI is a versioned official IDS location, not a bundled copy. Fetch official resources over HTTPS and verify their expected versions and integrity; use an XML catalog or processor-supported resource mapping for offline validation. Preserve the original bytes and namespaces.
