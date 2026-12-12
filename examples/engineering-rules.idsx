@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<idsx:rulePackage xmlns:idsx="https://w3id.org/idsx" languageVersion="0.3">
+<idsx:rulePackage xmlns:idsx="https://w3id.org/idsx" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://w3id.org/idsx https://w3id.org/idsx/0.3/engineering-rules.xsd" languageVersion="0.3">
   <idsx:metadata>
     <idsx:title>Illustrative numeric comparison</idsx:title>
     <idsx:auditType><idsx:simpleValue>engineering-rules</idsx:simpleValue></idsx:auditType>
