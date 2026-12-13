@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<idsx:relationshipPackage xmlns:idsx="https://w3id.org/idsx" xmlns:ids="http://standards.buildingsmart.org/IDS">
+<idsx:relationshipPackage xmlns:idsx="https://w3id.org/idsx" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://w3id.org/idsx https://w3id.org/idsx/0.3/allowed-relationships.xsd" xmlns:ids="http://standards.buildingsmart.org/IDS">
   <idsx:info>
     <idsx:title>Illustrative spatial aggregation</idsx:title>
     <idsx:description>Synthetic example of a relationship cardinality rule.</idsx:description>
