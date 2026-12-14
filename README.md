@@ -13,7 +13,18 @@ Both entrypoints use the IDSX namespace `https://w3id.org/idsx`. Select the sche
 
 See [schema usage](docs/schema-usage.md), [dependency notices](docs/dependencies.md), and the two synthetic examples in `examples/`.
 
-Versioned persistent schema URLs are proposed, not yet registered or verified. No endorsement by buildingSMART or W3C is implied.
+Versioned persistent schema identifiers were registered through [W3ID PR #7501](https://github.com/perma-id/w3id.org/pull/7501). No endorsement by buildingSMART or W3C is implied.
+
+## Archived publication and citation
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25174271.svg)](https://doi.org/10.5281/zenodo.25174271)
+
+The public version 0.3 specification is archived on [Zenodo](https://zenodo.org/records/25174271) under CC BY 4.0. Cite the version-specific DOI `10.5281/zenodo.25174271`.
+
+- [Engineering rules XSD](https://zenodo.org/records/25174271/files/idsx-engineering-rules.xsd?download=1)
+- [Allowed relationships XSD](https://zenodo.org/records/25174271/files/idsx-allowed-relationships.xsd?download=1)
+
+The archived XSDs have been checked against the existing GitHub schema bytes. Migration of the W3ID redirect targets to this archive is proposed in [W3ID PR #7524](https://github.com/perma-id/w3id.org/pull/7524); the identifiers themselves are unchanged.
 
 ## Licence and attribution
 
