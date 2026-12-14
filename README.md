@@ -17,4 +17,14 @@ Versioned persistent schema URLs are proposed, not yet registered or verified. N
 
 ## Licence and attribution
 
-Copyright 2026 Daniel (IDSX project rights holder). IDSX-owned material in this repository is licensed under [Creative Commons Attribution 4.0 International](LICENSE). Attribute this material to Daniel and the IDSX project. External IDS 1.0 remains under buildingSMART International's [CC BY-ND 4.0 licence](https://github.com/buildingSMART/IDS/blob/v1.0.0/LICENSE); no licence to modify or redistribute adaptations of IDS is granted here. See [dependency notices](docs/dependencies.md).
+Copyright 2026 Daniel Luiz de Mattos Nascimento (IDSX project rights holder). IDSX-owned material in this repository is licensed under [Creative Commons Attribution 4.0 International](LICENSE). Attribute this material to Daniel Luiz de Mattos Nascimento and the IDSX project. External IDS 1.0 remains under buildingSMART International's [CC BY-ND 4.0 licence](https://github.com/buildingSMART/IDS/blob/v1.0.0/LICENSE); no licence to modify or redistribute adaptations of IDS is granted here. See [dependency notices](docs/dependencies.md).
+
+## Project rights holder
+
+**Daniel Luiz de Mattos Nascimento** — Professor and researcher, University of Barcelona (UB), Spain.
+
+- [University of Barcelona academic profile](https://sira.ub.edu/fitxes/EconomiaIEmpresa.html?id=danielmattos.ub.edu&lang=en)
+- [UB Business School profile](https://www.ub.edu/business-school/member/daniel-de-mattos-nascimento/)
+- [GitHub](https://github.com/daniellmn)
+
+The academic affiliation identifies the individual and does not imply institutional endorsement of IDSX.
